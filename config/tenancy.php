@@ -19,6 +19,7 @@ return [
     'central_domains' => [
         '127.0.0.1',
         'localhost',
+        'tu-dominio-principal.com', // Agrega tu dominio real en producción
     ],
 
     /**
@@ -40,19 +41,14 @@ return [
      */
     'database' => [
         'central_connection' => env('DB_CONNECTION', 'mysql'),
-        // 'central_connection' => 'mysql',
-        'template_tenant_connection' => null,
-        'prefix' => 'gesthor_', // <--- ESTO asegurar el nombre gesthor_nombretenant
-        'suffix' => '',
-        'managers' => [
-            'mysql' => \Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
-        ],
+        // Asegúrate de que esto esté así para permitir conexiones remotas
+        'tenant_key_column' => 'tenant_id', // O la que uses por defecto
 
         /**
          * Connection used as a "template" for the dynamically created tenant database connection.
          * Note: don't name your template connection tenant. That name is reserved by package.
          */
-        'template_tenant_connection' => null,
+        'template_tenant_connection' => null,//Asegúrate de que esto esté así para permitir conexiones remotas si lo dejas null solo usara local
 
         /**
          * Tenant database names are created like this:
@@ -174,9 +170,16 @@ return [
         // Stancl\Tenancy\Features\UserImpersonation::class,
         // Stancl\Tenancy\Features\TelescopeTags::class,
         // Stancl\Tenancy\Features\UniversalRoutes::class,
-        // Stancl\Tenancy\Features\TenantConfig::class, // https://tenancyforlaravel.com/docs/v3/features/tenant-config
+        Stancl\Tenancy\Features\TenantConfig::class, // https://tenancyforlaravel.com/docs/v3/features/tenant-config
         // Stancl\Tenancy\Features\CrossDomainRedirect::class, // https://tenancyforlaravel.com/docs/v3/features/cross-domain-redirect
         // Stancl\Tenancy\Features\ViteBundler::class,
+    ],
+
+    'tenant_config_bootstrapper_auth_proxy' => [
+    'database.connections.tenant.host' => 'db_node.host',
+    'database.connections.tenant.username' => 'db_node.username',
+    'database.connections.tenant.password' => 'db_node.password',
+    'database.connections.tenant.port' => 'db_node.port',
     ],
 
     /**
@@ -205,13 +208,6 @@ return [
         '--force' => true, // This needs to be true to seed tenant databases in production
     ],
 
-/**
-     * Parameters used by the tenants:seed command.
-     */
-    'seeder_parameters' => [
-        '--class' => 'Database\Seeders\TenantSeeder',
-        '--force' => true,
-    ],
 
     /**
      * TENANCY EVENTS (Esta es la parte que falta)

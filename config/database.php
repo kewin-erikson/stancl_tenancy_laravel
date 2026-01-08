@@ -113,6 +113,19 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        // Esta es la conexión "plantilla" que Tenancy usará
+'tenant' => [
+    'driver' => 'mysql', // <--- ESCRIBE "mysql" DIRECTAMENTE, no uses env() aquí
+    'host' => '127.0.0.1',
+    'port' => '3306',
+    'database' => 'mysql', // Un nombre cualquiera para que no sea null
+    'username' => 'root',
+    'password' => '',
+    'charset' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix' => '',
+    'strict' => true,
+],
     ],
 
     /*

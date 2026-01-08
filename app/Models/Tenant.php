@@ -6,6 +6,7 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
+use Stancl\Tenancy\Jobs\CreateDatabase;
 
 class Tenant extends BaseTenant implements TenantWithDatabase
 {
@@ -20,27 +21,27 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         ];
     }
 
+
+ // Campos que se pueden llenar masivamente
+    protected $fillable = ['id', 'tenancy_db_name', 'db_node_id', 'is_existing_db', 'data'];
+
     public function getDatabaseHostConfig(): array
     {
-        // Si el tenant tiene un nodo asignado, usamos sus datos. 
-        // Si no (null), Laravel usará por defecto la conexión 'mysql' del .env
-        $node = $this->db_node; 
+        $node = $this->db_node;
 
-        if (!$node) {
+        // Si hay un nodo asignado, usamos sus credenciales
+        if ($node) {
             return [
-                'host' => config('database.connections.mysql.host'),
-                'username' => config('database.connections.mysql.username'),
-                'password' => config('database.connections.mysql.password'),
-                'port' => config('database.connections.mysql.port'),
+                'host' => $node->host,
+                'port' => $node->port,
+                'username' => $node->username,
+                'password' => $node->password,
+                // 'database' lo pone el paquete automáticamente usando 'tenancy_db_name'
             ];
         }
 
-        return [
-            'host' => $node->host,
-            'username' => $node->username,
-            'password' => $node->password,
-            'port' => $node->port,
-        ];
+        // Si no hay nodo (es local), retornamos array vacío para que use los defaults del .env
+        return [];
     }
 
     public function db_node()
