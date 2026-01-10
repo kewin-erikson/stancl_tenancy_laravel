@@ -29,7 +29,8 @@ return [
      * To configure their behavior, see the config keys below.
      */
     'bootstrappers' => [
-        Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+        // Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+        \App\Tenancy\Bootstrappers\TenantDatabaseBootstrapper::class,//el personalizado
         Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
@@ -48,7 +49,7 @@ return [
          * Connection used as a "template" for the dynamically created tenant database connection.
          * Note: don't name your template connection tenant. That name is reserved by package.
          */
-        'template_tenant_connection' => null,//Asegúrate de que esto esté así para permitir conexiones remotas si lo dejas null solo usara local
+        'template_tenant_connection' => 'tenant_template',//Asegúrate de que esto esté así para permitir conexiones remotas si lo dejas null solo usara local
 
         /**
          * Tenant database names are created like this:
@@ -175,12 +176,12 @@ return [
         // Stancl\Tenancy\Features\ViteBundler::class,
     ],
 
-    'tenant_config_bootstrapper_auth_proxy' => [
+'tenant_config' => [
     'database.connections.tenant.host' => 'db_node.host',
+    'database.connections.tenant.port' => 'db_node.port',
     'database.connections.tenant.username' => 'db_node.username',
     'database.connections.tenant.password' => 'db_node.password',
-    'database.connections.tenant.port' => 'db_node.port',
-    ],
+],
 
     /**
      * Should tenancy routes be registered.
@@ -215,7 +216,8 @@ return [
     'events' => [
         'tenant' => [
             'created' => [
-                \Stancl\Tenancy\Jobs\CreateDatabase::class,
+                // \Stancl\Tenancy\Jobs\CreateDatabase::class,
+                    \App\Jobs\CreateTenantDatabase::class,
                 \Stancl\Tenancy\Jobs\MigrateDatabase::class,
                 \Stancl\Tenancy\Jobs\SeedDatabase::class, // <--- ESTO activa el seeder automático
             ],

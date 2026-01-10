@@ -123,7 +123,7 @@
                         </div>
                     </div>
                     <div>
-                        <a href="http://{{ $item->domains->first()->domain }}:8000/" target="_blank" class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none">
+                        <a href="http://{{ $item->domains->first()->domain }}:8000/login/" target="_blank" class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none">
                             Abrir Sitio &rarr;
                         </a>
                     </div>

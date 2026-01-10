@@ -15,12 +15,8 @@ class TenantManager extends Component
     public $t_id, $t_domain, $t_db, $t_node_id;
     public $t_existing = false; // El checkbox
 
-  public function saveTenant()
+public function saveTenant()
 {
-
-    // $tenant = new \App\Models\Tenant();
-    // $tenant->db_node_id = $this->t_node_id;
-    // dd($tenant->getDatabaseHostConfig());
     $rules = [
         't_id' => 'required|unique:tenants,id|alpha_dash',
         't_domain' => 'required|alpha_dash',
@@ -28,36 +24,35 @@ class TenantManager extends Component
 
     if ($this->t_existing) {
         $rules['t_db'] = 'required';
+        $rules['t_node_id'] = 'required';
     }
 
     $this->validate($rules);
 
     $dbName = $this->t_existing ? $this->t_db : 'gesthor_' . $this->t_id;
 
-    // 1. CREAMOS la instancia pero SIN disparar eventos todavía
-    $tenant = Tenant::make([
+    // IMPORTANTE: Crear el tenant CON el nodo pre-cargado
+    $tenant = new Tenant([
         'id' => $this->t_id,
         'tenancy_db_name' => $dbName,
-        'db_node_id' => $this->t_node_id ?: null,
+        'db_node_id' => $this->t_node_id ?? null,
         'is_existing_db' => (bool) $this->t_existing,
     ]);
 
-    // 2. FORZAMOS la carga de la relación del nodo
-    // Esto asegura que getDatabaseHostConfig() tenga datos
+    // Pre-cargar el nodo ANTES de save() para que los eventos lo tengan disponible
     if ($tenant->db_node_id) {
-        $tenant->load('db_node');
+        $tenant->setRelation('db_node', DbNode::find($tenant->db_node_id));
     }
 
-    // 3. GUARDAMOS (Aquí es donde se disparan los eventos con la data lista)
     $tenant->save();
 
-    // 4. CREAMOS EL DOMINIO
+    // Crear dominio
     $tenant->domains()->create([
         'domain' => $this->t_domain . '.lvh.me'
     ]);
 
-    $this->reset(['t_id', 't_domain', 't_db', 't_existing']);
-    session()->flash('success', "Tenant creado con éxito.");
+    $this->reset(['t_id', 't_domain', 't_db', 't_node_id', 't_existing']);
+    session()->flash('success', "Tenant '{$tenant->id}' creado exitosamente.");
 }
 
     // ... (El resto de saveNode y render se queda igual)
